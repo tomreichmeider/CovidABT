@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-03T16:58:42.839042Z",
+  "_captured_run_id": "r_5acd595c124d44678fee87ea969af210",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: 2 records were read from the infile COV_POP.",
+    "NOTE: The data set COVID19.COV_POP has 2 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

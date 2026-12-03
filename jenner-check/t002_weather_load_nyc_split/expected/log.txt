@@ -1,0 +1,75 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* a few sample rows standing in for the weather CSV that lives outside the repo */
+5          filename cov_wea temp;
+NOTE: Fileref COV_WEA assigned to temp file.
+6          data _null_;
+7            file cov_wea;
+8            put 'header';
+9            put '1,US,USA,840,36047,Kings,New York,US,40.6,-73.9,"Kings, New York, US",2020-03-05,10,2500000,1,2,0,0,2,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5';
+10           put '1,US,USA,840,36081,Queens,New York,US,40.7,-73.8,"Queens, New York, US",2020-03-05,12,2300000,1,2,0,0,2,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5';
+11           put '2,US,USA,840,99999,New York City,New York,US,40.7,-74.0,"New York City, New York, US",2020-03-05,40,8000000,3,4,0,0,4,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5';
+12           put '3,US,USA,840,39049,Franklin,Ohio,US,40.0,-83.0,"Franklin, Ohio, US",2020-03-05,5,1300000,0,1,0,0,1,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5';
+13           put '3,US,USA,840,39049,Franklin,Ohio,US,40.0,-83.0,"Franklin, Ohio, US",2020-02-05,1,1300000,0,0,0,0,0,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5';
+14         run;
+NOTE: DATA _null_
+
+NOTE: Writing to fileref cov_wea (/tmp/work/r_6433a1c5124b498fa461235cc0366835/work/4c5ed1d8-3f17-46a8-82ee-cd69fdf61ce8/jenner_temp_COV_WEA_5bd3b6a0a49c4d64bd23ed401cae51b8.tmp)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+15
+16         data COVID19.cov_wea;
+17           keep Combined_Key Date LastDate Country_Region Province_State Admin2 Population Confirmed Deaths maxtempF mintempF avgtempF sunHour uvIndex
+18           DaytempF DayprecipMM Dayhumidity Daypressure DaypressureInches DayHeatIndexF DayuvIndex NighttempF NightprecipMM Nighthumidity
+19           Nightpressure NightpressureInches NightHeatIndexF NightuvIndex;
+20           infile cov_wea dsd truncover  firstobs=2;
+21           input UID :$10. iso2 :$2. iso3 :$3. code3 :$5. FIPS :$6.  Admin2 :$40. Province_State :$40. Country_Region :$40.
+22           Lat :2.8 Long_ :2.8 Combined_Key :$80. Date :yymmdd10. Confirmed :8. Population :8. Deaths :8. Daily_Confirmed :8. Daily_Deaths :8.
+23           Daily_Recovered :8. Daily_Active :8. maxtempF :8.2 mintempF :8.2 avgtempF :8.2 totalSnow_cm :8.2 sunHour :8.2 uvIndex :8.2 DaytempF :8.2
+24           DaywindspeedMiles :8.2 DayweatherCode :8.2 DayprecipMM :8.2 Dayhumidity :8.2 Daypressure :8.2 DaypressureInches :8.2 DayHeatIndexF :8.2
+25           DayDewPointF :8.2 DayWindChillF :8.2 DayFeelsLikeF :8.2 DayuvIndex :8.2 NighttempF :8.2 NightwindspeedMiles :8.2 NightweatherCode :8.2
+26           NightprecipMM :8.2 Nighthumidity :8.2 Nightpressure :8.2 NightpressureInches :8.2 NightHeatIndexF :8.2 NightDewPointF :8.2 NightWindChillF :8.2
+27           NightFeelsLikeF :8.2 NightuvIndex :8.2;
+28           format LastDate Date yymmdd10.;
+29           LastDate = intnx('day',date,-1);
+30           Combined_Key = upcase(tranwrd(Combined_Key, ", ", ","));
+31           Combined_Key = upcase(tranwrd(Combined_Key, " ,", ","));
+32           if Date >= MDY(3,1,2020) AND NOT(Combined_Key IN('QUEENS,NEW YORK,US', 'KINGS,NEW YORK,US', 'BRONX,NEW YORK,US', 'RICHMOND,NEW YORK,US'));
+33         run;
+NOTE: DATA COVID19.COV_WEA
+
+NOTE: a library was created by implicit reference at ./covid19.
+NOTE: Reading from fileref cov_wea (work/4c5ed1d8-3f17-46a8-82ee-cd69fdf61ce8/jenner_temp_COV_WEA_5bd3b6a0a49c4d64bd23ed401cae51b8.tmp)
+
+NOTE: 5 records were read from the infile COV_WEA.
+NOTE: The data set COVID19.COV_WEA has 2 observations and 28 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+34
+35         data COVID19.cov_wea;
+36         	set COVID19.cov_wea;
+37         	if upcase(Combined_Key) = 'NEW YORK CITY,NEW YORK,US' then
+38             do;
+39         	    do word='New York','Richmond', 'Kings', 'Bronx', 'Queens';
+40         	      Combined_Key = upcase(strip(word)) || ',NEW YORK,US';
+41         		  Admin2 = strip(word);
+42         		  output;
+43         	    end;
+44             end;
+45         	else output;
+46         run;
+NOTE: DATA COVID19.COV_WEA
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      39:14   39:25   39:37   39:46   39:55
+
+NOTE: There were 2 observations read from the data set COVID19.COV_WEA.
+NOTE: The data set COVID19.COV_WEA has 6 observations and 29 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

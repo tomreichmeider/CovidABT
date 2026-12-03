@@ -1,0 +1,67 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* a few sample rows standing in for the mobility CSV that lives outside the repo */
+5          filename cov_mob temp;
+NOTE: Fileref COV_MOB assigned to temp file.
+6          data _null_;
+7            file cov_mob;
+8            put 'state,county,category,page,change,changecalc,date,value,combined_key';
+9            put 'New York,Kings,Retail/Recreation,1,-10,-0.10,2020-03-01,0.9000,"Kings, New York, US"';
+10           put 'New York,Kings,Transit/Stations,2,-20,-0.20,2020-03-01,0.8000,"Kings, New York, US"';
+11           put 'New York,Kings,Retail/Recreation,1,-10,-0.10,2020-03-01,0.9000,"Kings, New York, US"';
+12           put 'New York,Kings,Retail/Recreation,1,-15,-0.15,2020-03-02,0.8500,"Kings, New York, US"';
+13           put 'New York,Kings,Transit/Stations,2,-25,-0.25,2020-03-02,0.7500,"Kings, New York, US"';
+14           put 'Ohio,Franklin,Retail/Recreation,1,5,0.05,2020-03-01,1.0500,"Franklin, Ohio, US"';
+15           put 'Ohio,Franklin,Transit/Stations,2,-5,-0.05,2020-03-01,0.9500,"Franklin, Ohio, US"';
+16         run;
+NOTE: DATA _null_
+
+NOTE: Writing to fileref cov_mob (/tmp/work/r_970f959a5fc44558920390a51a454671/work/89efd8a9-b2e4-4c07-99e7-76124294293c/jenner_temp_COV_MOB_b7aae78bcb3846b2984141c499113ff4.tmp)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+17
+18         data COVID19.cov_mob;
+19           keep Combined_Key state county category Date value;
+20           infile cov_mob dsd truncover  firstobs=2;
+21           input state :$40. county :$40. category :$30. page :8. change :8.2 changecalc :8.10 Date :yymmdd10. value :8.4 Combined_Key :$80.;
+22           format Date yymmdd10.;
+23           Combined_Key = upcase(tranwrd(Combined_Key, ", ", ","));
+24         run;
+NOTE: DATA COVID19.COV_MOB
+
+NOTE: a library was created by implicit reference at ./covid19.
+NOTE: Reading from fileref cov_mob (work/89efd8a9-b2e4-4c07-99e7-76124294293c/jenner_temp_COV_MOB_b7aae78bcb3846b2984141c499113ff4.tmp)
+
+NOTE: 7 records were read from the infile COV_MOB.
+NOTE: The data set COVID19.COV_MOB has 7 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+25
+26         data  COVID19.cov_mob_cal(drop=caregory_tr);
+27         	set COVID19.cov_mob;
+28         	caregory_tr = tranwrd(category, "/", "_");
+29         	category = caregory_tr;
+30         run;
+NOTE: DATA COVID19.COV_MOB_CAL
+
+
+NOTE: There were 7 observations read from the data set COVID19.COV_MOB.
+NOTE: The data set COVID19.COV_MOB_CAL has 7 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31
+32         proc sort data=COVID19.cov_mob_cal out=COVID19.cov_mob_cal_dedup NODUPKEY;
+33            by Combined_Key state county Date category;
+34         run;
+NOTE: PROC SORT data=COVID19.COV_MOB_CAL
+
+NOTE: There were 7 observations read from the data set COVID19.COV_MOB_CAL.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set COVID19.COV_MOB_CAL_DEDUP has 6 observations and 6 variables.
+NOTE: PROC SORT statement used.
