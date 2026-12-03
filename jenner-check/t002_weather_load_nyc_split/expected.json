@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-03T16:58:41.687092Z",
+  "_captured_run_id": "r_6433a1c5124b498fa461235cc0366835",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: 5 records were read from the infile COV_WEA.",
+    "NOTE: The data set COVID19.COV_WEA has 2 observations and 28 variables.",
+    "NOTE: The data set COVID19.COV_WEA has 6 observations and 29 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

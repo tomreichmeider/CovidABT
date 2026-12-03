@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-03T16:58:40.631447Z",
+  "_captured_run_id": "r_970f959a5fc44558920390a51a454671",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: 7 records were read from the infile COV_MOB.",
+    "NOTE: The data set COVID19.COV_MOB has 7 observations and 6 variables.",
+    "NOTE: The data set COVID19.COV_MOB_CAL has 7 observations and 6 variables.",
+    "NOTE: The data set COVID19.COV_MOB_CAL_DEDUP has 6 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

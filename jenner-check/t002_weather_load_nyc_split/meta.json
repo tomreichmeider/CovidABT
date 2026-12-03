@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_weather_load_nyc_split",
+  "source_file": "02_TransformCovid.sas",
+  "source_blob_sha": "3b693bc8b814e8b4366dbf1d66de8ae81f3ed4b8",
+  "source_commit": "a97de6a1103817df268ca0e6a992114211cee6cc",
+  "notes": "Weather CSV load plus New York City split into five boroughs from 02_TransformCovid.sas; 5 sample rows via temp file in autoexec"
+}
